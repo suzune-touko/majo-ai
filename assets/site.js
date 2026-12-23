@@ -39,17 +39,7 @@
       try{const result=item.audio.play();if(result?.catch)result.catch(fail);}catch{fail();}
     }
     window.addEventListener('pagehide',stopVoice);
-    function show(id, updateHash=false){
-      const c=characters.find(x=>x.id===id)||characters[0];if(!c)return;
-      if(updateHash)history.replaceState(null,'',`#${c.id}`);
-      buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===c.id)));
-      stopVoice();
-      stage.style.setProperty('--accent',c.accent);stage.setAttribute('data-character',c.id);stage.replaceChildren();
-      const m=media.characters?.[c.id]||{}, art=el('div','character-art');
-      const placeholder=()=>{const ph=el('div','art-placeholder');const inside=el('div');inside.append(el('b','',c.latin.charAt(0)),el('small','','ILLUSTRATION'));ph.append(inside);art.replaceChildren(ph,el('p','art-note','立ち絵は後日掲載予定'));};
-      if(m.image||(media.localPreview&&m.reference)){const im=el('img',m.image?'':'reference');im.src=m.image||m.reference;im.alt=m.image?`${c.name}の立ち絵`:`${c.name}のCV募集時の参考資料`;im.addEventListener('error',placeholder,{once:true});art.append(im);if(!m.image)art.append(el('p','art-note','募集時の参考資料（確認用・差し替え予定）'));}else placeholder();
-      const copy=el('div','character-copy');copy.append(el('p','role',c.role),el('h2','',c.name),el('p','latin',c.latin.toUpperCase()));
-      const cv=el('p','cv-line');cv.append(el('span','','CV'),document.createTextNode(cast[c.id]?.name||'後日発表'));copy.append(cv,el('p','character-description',c.description));
+    function makeVoices(c,m){
       const voices=el('div','voice-area');voices.append(el('h3','','Sample Voice'));
       if(m.voices?.length){
         const controls=el('div','voice-controls');
@@ -72,6 +62,20 @@
         });
         voices.append(controls,status);
       }else voices.append(el('p','','サンプルボイスは後日公開予定です。'));
+      return voices;
+    }
+    function show(id, updateHash=false){
+      const c=characters.find(x=>x.id===id)||characters[0];if(!c)return;
+      if(updateHash)history.replaceState(null,'',`#${c.id}`);
+      buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===c.id)));
+      stopVoice();
+      stage.style.setProperty('--accent',c.accent);stage.setAttribute('data-character',c.id);stage.replaceChildren();
+      const m=media.characters?.[c.id]||{}, art=el('div','character-art');
+      const placeholder=()=>{const ph=el('div','art-placeholder');const inside=el('div');inside.append(el('b','',c.latin.charAt(0)),el('small','','ILLUSTRATION'));ph.append(inside);art.replaceChildren(ph,el('p','art-note','立ち絵は後日掲載予定'));};
+      if(m.image||(media.localPreview&&m.reference)){const im=el('img',m.image?'':'reference');im.src=m.image||m.reference;im.alt=m.image?`${c.name}の立ち絵`:`${c.name}のCV募集時の参考資料`;im.addEventListener('error',placeholder,{once:true});art.append(im);if(!m.image)art.append(el('p','art-note','募集時の参考資料（確認用・差し替え予定）'));}else placeholder();
+      const copy=el('div','character-copy');copy.append(el('p','role',c.role),el('h2','',c.name),el('p','latin',c.latin.toUpperCase()));
+      const cv=el('p','cv-line');cv.append(el('span','','CV'),document.createTextNode(cast[c.id]?.name||'後日発表'));copy.append(cv,el('p','character-description',c.description));
+      const voices=makeVoices(c,m);
       copy.append(voices);if(cast[c.id])copy.append(link(`cast.html#${c.id}`,'選考理由を読む →','more-link'));
       stage.append(art,copy);
     }
@@ -83,12 +87,12 @@
         const heading=el('h2','',c.name);
         const cv=el('p','cv-line');cv.append(el('span','','CV'),document.createTextNode(c.cv||'後日発表'));
         if(c.chapter)card.append(el('p','sub-character-chapter',`登場章：${c.chapter}`));
-        card.append(heading,cv,el('p','character-description',c.description));if(cast[c.id]?.reason)card.append(link(`cast.html#${c.id}`,'選考理由を読む →','more-link'));subList.append(card);
+        card.append(heading,cv,el('p','character-description',c.description));card.append(makeVoices(c,media.characters?.[c.id]||{}));if(cast[c.id]?.reason)card.append(link(`cast.html#${c.id}`,'選考理由を読む →','more-link'));subList.append(card);
       }
       function selectGroup(isSub,updateHash=false){
         mainPanel.hidden=isSub;subPanel.hidden=!isSub;
         mainTab.setAttribute('aria-pressed',String(!isSub));subTab.setAttribute('aria-pressed',String(isSub));
-        if(isSub)stopVoice();
+        stopVoice();
         if(updateHash)history.replaceState(null,'',isSub?'#sub':`#${stage.getAttribute('data-character')||characters[0]?.id||''}`);
       }
       function syncCharacterHash(){

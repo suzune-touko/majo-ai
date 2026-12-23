@@ -142,6 +142,14 @@ window.MEDIA = {
           "src": "assets/voices/young-viola-03.mp3"
         }
       ]
+    },
+    "lonely-girl": {
+      "voices": [
+        {
+          "label": "VOICE 01",
+          "src": "assets/voices/lonely-girl-01.wav"
+        }
+      ]
     }
   }
 };

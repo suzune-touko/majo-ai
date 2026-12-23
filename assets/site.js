@@ -83,7 +83,7 @@
         const heading=el('h2','',c.name);
         const cv=el('p','cv-line');cv.append(el('span','','CV'),document.createTextNode(c.cv||'後日発表'));
         if(c.chapter)card.append(el('p','sub-character-chapter',`登場章：${c.chapter}`));
-        card.append(heading,cv,el('p','character-description',c.description));subList.append(card);
+        card.append(heading,cv,el('p','character-description',c.description));if(cast[c.id]?.reason)card.append(link(`cast.html#${c.id}`,'選考理由を読む →','more-link'));subList.append(card);
       }
       function selectGroup(isSub,updateHash=false){
         mainPanel.hidden=isSub;subPanel.hidden=!isSub;
@@ -107,11 +107,26 @@
     const listed=characters.filter(c=>cast[c.id]);
     if(!listed.length){const n=el('div','notice');n.append(el('h2','','キャスト情報は後日発表'),el('p','','CV選考結果・選考理由は、正式発表までお待ちください。'));castContent.append(n);}
     else{
-      const intro=el('p','subtle','メインキャラクターのCV選考結果と、作者・鈴音透子によるキャスティング秘話をお届けします。');castContent.append(intro);
+      const intro=el('p','subtle','キャラクターのCV選考結果と、作者・鈴音透子によるキャスティング秘話をお届けします。');castContent.append(intro);
       const list=el('div');
       listed.forEach(c=>{const d=el('details','cast-detail');d.id=c.id;const summary=el('summary');const name=el('span');name.append(el('small','',c.latin.toUpperCase()),el('b','',`${c.name}役　${cast[c.id].name}${c.id==='nico'?'':'様'}`));summary.append(name);const body=el('div','cast-body');cast[c.id].reason.split(/\n\s*\n/).forEach(p=>{if(p.trim())body.append(el('p','',p.trim()));});body.append(link(`character.html#${c.id}`,'キャラクター紹介へ →','more-link'));d.append(summary,body);list.append(d);});
-      const tools=el('div','cast-tools');for(const [label,open] of [['すべて開く',true],['すべて閉じる',false]]){const b=el('button','small-button',label);b.type='button';b.addEventListener('click',()=>list.querySelectorAll('details').forEach(d=>d.open=open));tools.append(b);}
+      const tools=el('div','cast-tools');for(const [label,open] of [['すべて開く',true],['すべて閉じる',false]]){const b=el('button','small-button',label);b.type='button';b.addEventListener('click',()=>castContent.querySelectorAll('details').forEach(d=>d.open=open));tools.append(b);}
       castContent.append(tools,list);
+      const subCast=(window.SUB_CHARACTERS||[]).filter(c=>c.cv);
+      if(subCast.length){
+        const section=el('section','section');
+        const heading=el('div','section-heading');heading.append(el('h2','','サブキャラクター'));
+        const credits=el('div');
+        for(const c of subCast){
+          const d=el('details','cast-detail');d.id=c.id;
+          const summary=el('summary');const name=el('span');name.append(el('small','',c.chapter||''),el('b','',`${c.name}役　${c.cv}様`));summary.append(name);
+          const body=el('div','cast-body');
+          if(cast[c.id]?.reason){cast[c.id].reason.split(/\n\s*\n/).forEach(p=>{if(p.trim())body.append(el('p','',p.trim()));});}
+          else body.append(el('p','','選考理由は後日掲載予定です。'));
+          body.append(link('character.html#sub','キャラクター紹介へ →','more-link'));d.append(summary,body);credits.append(d);
+        }
+        section.append(heading,credits);castContent.append(section);
+      }
       function reveal(){const id=location.hash.slice(1);const d=document.getElementById(id);if(d?.tagName==='DETAILS'){d.open=true;requestAnimationFrame(()=>d.scrollIntoView({block:'start'}));}}
       window.addEventListener('hashchange',reveal);if(location.hash)reveal();
     }

@@ -69,7 +69,20 @@ window.MEDIA = {
     "nico": {
       "image": "assets/characters/nico.png",
       "reference": "",
-      "voices": []
+      "voices": [
+        {
+          "label": "VOICE 01",
+          "src": "assets/voices/nico-01.mp3"
+        },
+        {
+          "label": "VOICE 02",
+          "src": "assets/voices/nico-02.mp3"
+        },
+        {
+          "label": "VOICE 03",
+          "src": "assets/voices/nico-03.mp3"
+        }
+      ]
     },
     "ocarina": {
       "image": "assets/characters/ocarina.png",
